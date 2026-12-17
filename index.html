@@ -214,6 +214,10 @@ dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
  .dlg .foot .btn{width:100%}
  .anggar .tot b{font-size:21px}
 }
+.selected-car{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8f9fc}.selected-car div{min-width:0;overflow-wrap:anywhere}.selected-car small,.selected-car strong{display:block}.selected-car small{font-size:11px;color:var(--muted)}.selected-car strong{font-size:14px;color:var(--navy)}.selected-car a{flex:none;color:var(--navy);font-size:12px;font-weight:700;padding:10px 0}.kal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.kal-grid button{aspect-ratio:auto;height:clamp(36px,7vw,52px);min-width:0}.selected-car[hidden],#model-fields[hidden],#model-harga[hidden]{display:none!important}
+.price-preview{margin-top:12px;padding:12px;border:1px solid #e6d6ad;border-radius:12px;background:#fffbf2;min-width:0}.price-preview h3{margin:0 0 6px;font-size:13px;letter-spacing:.035em;color:var(--navy)}.price-preview p{margin:0}.price-preview .preview-dates{font-size:12px;color:var(--muted);margin-bottom:7px;overflow-wrap:anywhere}.preview-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px dashed #e6d6ad}.preview-line b{text-align:right;color:var(--ink);overflow-wrap:anywhere}.preview-total{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:9px;margin-top:9px;padding:10px 12px}.preview-total span{font-size:12px;font-weight:600}.preview-total strong{color:#f6d677;font-size:clamp(19px,4vw,25px);text-align:right;overflow-wrap:anywhere}.price-preview .preview-note{margin-top:8px;font-size:11px;line-height:1.4}.price-preview [hidden]{display:none!important}
+.booking-progress{background:var(--card);border:1px solid var(--line);padding:12px;border-radius:12px;margin:12px 0 0}.booking-progress-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--navy)}.booking-progress-head span{font-size:12px;color:var(--muted)}.booking-track{height:6px;background:#e6e9f1;border-radius:999px;overflow:hidden;margin:9px 0 7px}.booking-track i{display:block;width:20%;height:100%;background:var(--navy);border-radius:999px;transition:width .2s}.booking-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:10px;text-align:center;color:var(--muted)}.booking-steps span[aria-current=step]{color:var(--navy);font-weight:800}.booking-nav{display:flex;gap:10px;align-items:center;margin:14px 0}.booking-nav .btn{flex:1;min-width:0;padding:12px}.booking-back{min-height:46px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--navy);font:inherit;font-weight:700;padding:10px 14px;cursor:pointer}.booking-date-fields{margin-top:12px}.booking-date-fields input{min-width:0;max-width:100%;appearance:none;-webkit-appearance:none}#avail{margin-top:10px}#booking-step-error:empty{display:none}#f [data-book-step][hidden],#booking-progress[hidden],#booking-nav[hidden],#booking-submit[hidden],#booking-back[hidden],#booking-next[hidden]{display:none!important}@media(max-width:560px){.booking-date-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.booking-date-fields label{font-size:12px}.booking-date-fields input{padding:8px;font-size:16px}.booking-nav .btn,.booking-back{font-size:14px}}
+.booking-review{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.booking-review h3{font-size:13px;margin:0 0 8px;color:var(--navy)}.booking-review dl{margin:0}.booking-review dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;border-bottom:1px solid var(--line);padding:7px 0;font-size:13px}.booking-review dt{color:var(--muted)}.booking-review dd{margin:0;text-align:right;font-weight:650;overflow-wrap:anywhere}.booking-received{display:inline-block;border-radius:8px;background:#fff6db;color:#725615;font-weight:700;font-size:13px;padding:8px 12px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -226,13 +230,60 @@ dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
   </header>
 
   <form id="f" novalidate autocomplete="on">
-    <section class="card">
-      <h2><span class="n">1</span>Maklumat Peribadi</h2>
+    <nav id="booking-progress" class="booking-progress" aria-label="Kemajuan tempahan" hidden>
+      <div class="booking-progress-head"><b id="booking-step-title"></b><span id="booking-step-count"></span></div>
+      <div class="booking-track" role="progressbar" aria-label="Langkah tempahan" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><i id="booking-progress-fill"></i></div>
+      <div class="booking-steps"><span>Tarikh</span><span>Peribadi</span><span>Bayaran</span><span>Dokumen</span><span>Sahkan</span></div>
+    </nav>
+    <section class="card" data-book-step="0">
+      <h2><span class="n">1</span>Tarikh Sewaan</h2>
+      <p class="lead">Pilih tarikh ambil dan pulang.</p>
+      <div id="selected-car" class="selected-car" hidden><div><small>Kenderaan pilihan anda</small><strong id="selected-car-name"></strong></div><a href="/rental/">Tukar kereta</a></div>
+      <p id="model-notice" class="hint" role="status" hidden></p>
+      <div class="grid" id="model-fields">
+        <div class="field"><label for="model-pick">1. Model <span class="req">*</span></label>
+          <select id="model-pick" hidden><option value="">— Pilih kereta —</option></select>
+          <input id="model" name="model" placeholder="cth: Perodua Bezza / Toyota Vellfire" maxlength="120" required style="margin-top:8px">
+          <div class="hint" id="model-harga" hidden></div><div class="msg">Sila pilih model kereta.</div></div>
+        <div class="field"><label for="kumpulan">2. Kumpulan <span class="opt">(jika ada)</span></label><input id="kumpulan" name="kumpulan" list="senarai-kumpulan" placeholder="cth: Sedan / MPV / SUV" maxlength="80"></div>
+      </div>
+          <div id="kal-box" class="kal-box" hidden>
+        <div class="kal-top"><button type="button" class="kal-nav" data-kal="-1" aria-label="Bulan sebelum">‹</button><b id="kal-bulan"></b><button type="button" class="kal-nav" data-kal="1" aria-label="Bulan berikut">›</button></div>
+        <div class="kal-grid" id="kal-grid"></div>
+        <div class="kal-leg"><span><i class="k-ok"></i>Available</span><span><i class="k-sep"></i>Separa hari</span><span><i class="k-full"></i>Penuh</span><span><i class="k-pick"></i>Pilihan anda</span></div>
+        <p class="hint" style="margin:6px 0 0">Tekan tarikh untuk pilih <b>tarikh ambil</b>, kemudian tekan sekali lagi untuk <b>tarikh pulang</b>.</p>
+      </div>
+      <div class="grid booking-date-fields">
+        <div class="field"><label for="ambil_tarikh">Tarikh Mula <span class="req">*</span></label><input id="ambil_tarikh" name="ambil_tarikh" type="date" required><div class="msg">Sila pilih tarikh mula.</div></div>
+        <div class="field"><label for="ambil_masa">Masa Mula <span class="req">*</span></label><input id="ambil_masa" name="ambil_masa" type="time" required><div class="msg">Sila pilih masa mula.</div></div>
+        <div class="field"><label for="pulang_tarikh">Tarikh Akhir <span class="req">*</span></label><input id="pulang_tarikh" name="pulang_tarikh" type="date" required><div class="msg">Tarikh akhir mesti selepas tarikh mula.</div></div>
+        <div class="field"><label for="pulang_masa">Masa Akhir <span class="req">*</span></label><input id="pulang_masa" name="pulang_masa" type="time" required><div class="msg">Sila pilih masa akhir.</div></div>
+      </div>
+      <div id="avail" class="avail" hidden></div>
+      <div id="price-preview" class="price-preview" aria-live="polite">
+        <h3>Anggaran Harga Sewaan</h3>
+        <p id="preview-empty" class="hint">Pilih tarikh ambil dan pulang untuk lihat anggaran harga.</p>
+        <div id="preview-values" hidden>
+          <p id="preview-dates" class="preview-dates"></p>
+          <div class="preview-line"><span>Tempoh sewaan</span><b id="preview-duration"></b></div>
+          <div class="preview-line"><span>Jumlah sewa</span><b id="preview-rent"></b></div>
+          <div class="preview-line"><span>Deposit keselamatan</span><b id="preview-deposit"></b></div>
+          <div class="preview-total"><span>Jumlah sewa + deposit</span><strong id="preview-total"></strong></div>
+          <p class="hint preview-note">Anggaran berdasarkan tarikh dan masa pilihan. Caj tambahan seperti penghantaran atau pemandu, jika ada, akan dimaklumkan kemudian.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" data-book-step="1">
+      <h2><span class="n">2</span>Maklumat Peribadi</h2>
       <p class="lead">Medan bertanda <span class="req">*</span> wajib diisi.</p>
       <div class="grid">
         <div class="field"><label for="tarikh">Tarikh</label><input id="tarikh" readonly></div>
         <div class="field full agen-box"><label class="check" style="margin:0"><input type="checkbox" id="is_agen"><span><b>Saya agen</b> <span class="opt">(tempahan dibuat oleh agen bagi pihak pelanggan)</span></span></label>
-          <div id="w-agen" hidden style="margin-top:10px"><label for="nama_agen">Nama Agen / Syarikat <span class="req">*</span></label><input id="nama_agen" maxlength="120" placeholder="cth: ABC Travel / Ahmad (agen)"><div class="msg">Sila masukkan nama agen / syarikat.</div></div></div>
+          <div id="w-agen" hidden style="margin-top:10px"><label for="nama_agen">Nama Agen / Syarikat <span class="req">*</span></label><input id="nama_agen" maxlength="120" placeholder="cth: ABC Travel / Ahmad (agen)"><div class="msg">Sila masukkan nama agen / syarikat.</div>
+            <div class="field" style="margin-top:10px"><label for="telefon_agen">No Telefon Agen <span class="opt">(pilihan)</span></label><input id="telefon_agen" type="tel" inputmode="tel" maxlength="30" placeholder="cth: 012-3456789"></div>
+            <div class="field" style="margin-top:10px"><label for="harga_jual_agen">Harga sewa yang anda caj pelanggan (RM) <span class="req">*</span></label><input id="harga_jual_agen" type="number" min="1" step="0.01" inputmode="decimal" placeholder="cth: 450.00"><div class="msg">Sila masukkan jumlah harga sewa untuk pelanggan.</div><small class="opt" style="display:block;margin-top:4px">Jumlah sewa keseluruhan untuk tempoh ini (tidak termasuk deposit). Harga ini dipaparkan dalam perjanjian pelanggan. Anda kutip bayaran daripada pelanggan dan jelaskan harga agen kepada Abe Din Car Rental.</small></div>
+            <label class="check" style="margin-top:12px"><input type="checkbox" id="sign_kemudian" checked><span><b>Pelanggan tiada bersama saya</b> <span class="opt">— pelanggan akan tandatangan sendiri melalui pautan yang dihantar selepas borang ini. Nyahtanda jika pelanggan ada dan boleh tandatangan di peranti ini.</span></span></label></div></div>
         <div class="field full"><label>Sewaan <span class="req">*</span></label>
           <div class="seg">
             <label><input type="radio" name="jenis_sewa" value="pandu_sendiri"><span>Pandu Sendiri<small>Anda memandu sendiri</small></span></label>
@@ -252,39 +303,16 @@ dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
       </div>
     </section>
 
-    <section class="card">
-      <h2><span class="n">2</span>Maklumat Kenderaan</h2>
-      <p class="lead">Kereta yang ingin disewa.</p>
-      <div class="grid">
-        <div class="field"><label for="model-pick">1. Model <span class="req">*</span></label>
-          <select id="model-pick" hidden><option value="">— Pilih kereta —</option></select>
-          <input id="model" name="model" placeholder="cth: Perodua Bezza / Toyota Vellfire" maxlength="120" required style="margin-top:8px">
-          <div class="hint" id="model-harga"></div><div class="msg">Sila pilih model kereta.</div></div>
-        <div class="field"><label for="kumpulan">2. Kumpulan <span class="opt">(jika ada)</span></label><input id="kumpulan" name="kumpulan" list="senarai-kumpulan" placeholder="cth: Sedan / MPV / SUV" maxlength="80"></div>
-      </div>
-          <div id="kal-box" class="kal-box" hidden>
-        <div class="kal-top"><button type="button" class="kal-nav" data-kal="-1" aria-label="Bulan sebelum">‹</button><b id="kal-bulan"></b><button type="button" class="kal-nav" data-kal="1" aria-label="Bulan berikut">›</button></div>
-        <div class="kal-grid" id="kal-grid"></div>
-        <div class="kal-leg"><span><i class="k-ok"></i>Available</span><span><i class="k-sep"></i>Separa hari</span><span><i class="k-full"></i>Penuh</span><span><i class="k-pick"></i>Pilihan anda</span></div>
-        <p class="hint" style="margin:6px 0 0">Tekan tarikh untuk pilih <b>tarikh ambil</b>, kemudian tekan sekali lagi untuk <b>tarikh pulang</b>.</p>
-      </div>
-    </section>
-
-    <section class="card">
+    <section class="card" data-book-step="2">
       <h2><span class="n">3</span>Penghantaran &amp; Pengambilan</h2>
       <h3>Ambil</h3>
       <div class="grid">
         <div class="field full"><label for="ambil_lokasi">1. Lokasi <span class="req">*</span></label><input id="ambil_lokasi" name="ambil_lokasi" placeholder="cth: Lapangan Terbang Sultan Ismail Petra" maxlength="200" required><div class="msg">Sila masukkan lokasi ambil.</div></div>
-        <div class="field"><label for="ambil_tarikh">2. Tarikh Mula <span class="req">*</span></label><input id="ambil_tarikh" name="ambil_tarikh" type="date" required><div class="msg">Sila pilih tarikh mula.</div></div>
-        <div class="field"><label for="ambil_masa">3. Masa Mula <span class="req">*</span></label><input id="ambil_masa" name="ambil_masa" type="time" required><div class="msg">Sila pilih masa mula.</div></div>
       </div>
       <h3>Pulang</h3>
       <div class="grid">
         <div class="field full"><label for="pulang_lokasi">1. Lokasi <span class="req">*</span></label><input id="pulang_lokasi" name="pulang_lokasi" maxlength="200" required><div class="row" style="margin:6px 0 0;justify-content:flex-start"><label class="check" style="font-size:13.5px"><input type="checkbox" id="sama"> Sama seperti lokasi ambil</label></div><div class="msg">Sila masukkan lokasi pulang.</div></div>
-        <div class="field"><label for="pulang_tarikh">2. Tarikh Akhir <span class="req">*</span></label><input id="pulang_tarikh" name="pulang_tarikh" type="date" required><div class="msg">Tarikh akhir mesti selepas tarikh mula.</div></div>
-        <div class="field"><label for="pulang_masa">3. Masa Akhir <span class="req">*</span></label><input id="pulang_masa" name="pulang_masa" type="time" required><div class="msg">Sila pilih masa akhir.</div></div>
         <div class="full hint" id="tempoh"></div>
-        <div class="full avail" id="avail" hidden></div>
         <div class="full anggar" id="anggar" hidden></div>
         <div class="field full" id="f-bayar"><label>Pilihan Bayaran <span class="req">*</span></label>
           <div class="seg">
@@ -311,23 +339,23 @@ dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-book-step="3">
       <h2><span class="n">4</span>Remark</h2>
       <div class="field"><label for="remark">Catatan tambahan <span class="opt">(pilihan)</span></label><textarea id="remark" name="remark" maxlength="1000" placeholder="cth: perlu kerusi bayi, no penerbangan, dll."></textarea></div>
     </section>
 
-    <section class="card">
-      <h2><span class="n">5</span>Upload Dokumen</h2>
+    <section class="card" data-book-step="3">
+      <h2><span class="n">4</span>Upload Dokumen</h2>
       <p class="lead">Gambar atau PDF, maksimum 8MB setiap satu. Gambar akan dikecilkan secara automatik.</p>
       <div class="grid" id="docs"></div>
     </section>
 
-    <section class="card">
-      <h2><span class="n">6</span>Pengesahan</h2>
+    <section class="card" data-book-step="4">
+      <h2><span class="n">5</span>Pengesahan</h2><div class="booking-review"><h3>Semak ringkasan tempahan</h3><dl id="booking-review-list"></dl><p class="hint">Semak semua butiran sebelum menghantar. Bayaran dan ketersediaan tertakluk kepada pengesahan pihak kami.</p><button type="button" class="link" id="review-edit">Ubah tarikh atau maklumat</button></div>
       <p class="lead">Perkara penting daripada Terma &amp; Syarat:</p>
       <div class="key">
         <div><b>Umur pemandu 23–65 tahun</b>Lesen percubaan (P) tidak diterima</div>
-        <div><b>Sewa minimum 24 jam</b>Lebih 12 jam dikira sehari penuh</div>
+        <div><b>Sewa minimum 24 jam</b>Separuh hari (≤12 jam) untuk kereta terpilih · lebih 12 jam dikira sehari penuh</div>
         <div><b>Deposit RM300–RM3,000</b>Dipulangkan 10–14 hari bekerja</div>
         <div><b>Bahan api paras sama</b>Surcaj sehingga RM300</div>
         <div><b>Dilarang merokok &amp; haiwan</b>Penalti RM500</div>
@@ -337,11 +365,14 @@ dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
         <div class="sig"><canvas id="sig"></canvas><div class="line"></div><div class="ph" id="sig-ph">Tandatangan di sini</div></div>
         <div class="row"><span class="hint" style="margin:0">Guna jari atau tetikus.</span><button type="button" class="link" id="sig-clear">Padam</button></div>
         <div class="msg">Sila turunkan tandatangan.</div></div>
+      <p class="hint" id="sig-kemudian-note" hidden style="border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;margin:0"><b>Tandatangan pelanggan melalui pautan.</b> Selepas borang dihantar, anda akan dapat pautan untuk dihantar kepada pelanggan. Pelanggan akan semak perjanjian & Terma, kemudian tandatangan sendiri.</p>
       <div class="field" id="f-setuju" style="margin-top:14px"><label class="check"><input type="checkbox" id="setuju"><span>Saya telah membaca dan <b>setuju dengan <button type="button" class="link" data-open-terma style="padding:0">terma dan syarat</button> yang dinyatakan</b>, dan mengesahkan maklumat di atas adalah benar.</span></label><div class="msg" id="setuju-msg">Sila baca Terma &amp; Syarat hingga habis, kemudian tandakan persetujuan.</div>
         <div class="decl" id="decl" hidden><b>Saya setuju dengan terma dan syarat yang dinyatakan.</b><br>Tarikh: <span id="decl-tarikh"></span></div></div>
     </section>
 
-    <div class="submit"><button class="btn" id="hantar" type="submit"><span class="spin"></span><span class="t">Submit Now</span></button></div>
+    <div class="booking-nav" id="booking-nav" hidden><button type="button" id="booking-back" class="booking-back">‹ Kembali</button><button type="button" id="booking-next" class="btn">Seterusnya ›</button></div>
+    <p id="booking-step-error" class="status err" role="status"></p>
+    <div class="submit" id="booking-submit"><button class="btn" id="hantar" type="submit"><span class="spin"></span><span class="t">Hantar tempahan</span></button></div>
     <p class="status" id="status" role="status" aria-live="polite"></p>
   </form>
 
@@ -350,8 +381,13 @@ dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
     <h2 style="justify-content:center">Terima Kasih!</h2>
     <p class="thanks">Terima kasih kerana memilih <b>Abe Din Car Rental</b>. Perjanjian Sewa anda telah kami terima.</p>
     <p class="sub" style="margin-top:10px">Nombor rujukan anda:</p>
-    <div class="ref" id="ref"></div>
+    <div class="ref" id="ref"></div><button type="button" class="pb-copy" id="copy-booking-ref">Salin nombor rujukan</button><p class="hint" role="status" id="copy-booking-result"></p><p class="booking-received">Borang diterima · Menunggu semakan</p><div style="margin:12px 0"><a class="btn" id="tracking-link" hidden>Semak status tempahan</a><button type="button" class="pb-copy" id="tracking-copy" hidden>Salin pautan semakan peribadi</button><p class="hint" id="tracking-note">Simpan pautan peribadi ini untuk semak status kemudian. Jangan kongsi dengan orang lain.</p></div>
     <p class="sub" id="done-sum"></p>
+    <div id="done-sign" hidden style="margin:14px auto 0;max-width:560px;text-align:left;border:2px solid #c62828;border-radius:14px;padding:14px 16px;background:#fff5f4">
+      <b style="color:#c62828">Langkah penting: pelanggan perlu tandatangan</b>
+      <p class="sub" style="margin:6px 0 10px">Hantar pautan ini kepada pelanggan. Tempahan hanya akan disahkan selepas pelanggan tandatangan.</p>
+      <div class="acts" style="justify-content:flex-start"><a class="btn wa" id="sign-wa" target="_blank" rel="noopener">Hantar pautan kepada pelanggan (WhatsApp)</a><button type="button" class="pb-copy" id="sign-copy">Salin pautan tandatangan</button></div>
+      <p class="hint" id="sign-note"></p></div>
     <div class="next">
       <b>Apa seterusnya?</b>
       <ol><li>Pasukan kami akan menyemak tempahan dan dokumen anda.</li>
@@ -388,6 +424,7 @@ const client = createClient('https://abqrgiebeoyzowvxeggj.supabase.co', 'sb_publ
 const $ = s => document.querySelector(s);
 const form = $('#f');
 const formId = crypto.randomUUID();
+const trackingToken = crypto.randomUUID();
 const today = new Date();
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dmy = s => s ? s.split('-').reverse().join('/') : '';
@@ -444,15 +481,47 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 // ---------- Model dari stok kereta (dashboard) ----------
 let MODELS = [];
 const pick = $('#model-pick'), modelIn = $('#model'), kumpIn = $('#kumpulan');
+const selectedModel = () => /^\d+$/.test(pick.value) ? MODELS[Number(pick.value)] : undefined;
 const rmF = n => 'RM' + Number(n).toLocaleString('ms-MY', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 client.rpc('get_sewa_models').then(({ data, error }) => {
   MODELS = !error && Array.isArray(data) ? data : [];
-  if (!MODELS.length) return;                       // tiada stok: kekal medan taip biasa
+  const params = new URLSearchParams(location.search);
+  const requested = params.has('model');
+  const notice = $('#model-notice');
+  if (!MODELS.length) {
+    if (requested) { notice.textContent = 'Model tidak dapat disahkan. Sila muat semula atau kembali ke katalog.'; notice.hidden = false; }
+    return;
+  }
   binaPilihan();
   pick.hidden = false; pick.required = true; modelIn.hidden = true; modelIn.placeholder = 'Taip model yang dikehendaki';
   kumpIn.readOnly = true; kumpIn.placeholder = 'Diisi automatik';
+  const idx = MODELS.findIndex(m => m.model === params.get('model') && String(m.kumpulan || '') === String(params.get('kumpulan') || ''));
+  if (requested && idx >= 0) {
+    pick.value = String(idx);
+    pick.dispatchEvent(new Event('change'));
+    $('#selected-car-name').textContent = MODELS[idx].model;
+    $('#selected-car').hidden = false;
+    $('#model-fields').hidden = true;
+    // Dates selected on the rental homepage are advisory; use the original price and availability checks.
+    const start=params.get('ambil_tarikh')||'',end=params.get('pulang_tarikh')||'';
+    const sm=params.get('ambil_masa')||'09:00',em=params.get('pulang_masa')||'09:00';
+    const dateOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00'))&&iso(new Date(v+'T00:00:00'))===v;
+    const timeOk=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+    if(dateOk(start)&&dateOk(end)&&start>=iso(today)&&timeOk(sm)&&timeOk(em)&&dt(end,em)>dt(start,sm)){
+      $('#ambil_tarikh').value=start;$('#pulang_tarikh').value=end;$('#ambil_masa').value=sm;$('#pulang_masa').value=em;
+      kalBulan=new Date(Number(start.slice(0,4)),Number(start.slice(5,7))-1,1);
+      tempoh();semakAda();lukisKal();
+    }
+  } else if (requested) {
+    notice.textContent = 'Model pilihan tidak tersedia. Sila pilih model lain atau kembali ke katalog.';
+    notice.hidden = false;
+  }
 });
 const isAgen = () => $('#is_agen').checked;
+const signLater = () => isAgen() && $('#sign_kemudian').checked;
+const signToken = crypto.randomUUID();
+function syncSign() { const l = signLater(); $('#f-sig').hidden = l; $('#sig-kemudian-note').hidden = !l; if (!l) requestAnimationFrame(() => typeof sizeCanvas === 'function' && sizeCanvas()); }
+$('#sign_kemudian').addEventListener('change', syncSign);
 function binaPilihan() {
   const sel = pick.value, groups = {};
   MODELS.forEach((m, i) => { (groups[m.kumpulan] ||= []).push(`<option value="${i}">${escH(m.model)}${!isAgen() && Number(m.harga_hari) > 0 ? ' — dari ' + rmF(Math.min(...((m.pakej || []).length ? m.pakej.map(x => +x.harga) : [m.harga_hari]))) + '/hari' : ''}</option>`); });
@@ -460,16 +529,17 @@ function binaPilihan() {
   pick.value = sel;
 }
 function paparHarga() {
-  const m = MODELS[+pick.value], pk = m && Array.isArray(m.pakej) ? m.pakej : [];
+  const m = selectedModel(), pk = m && Array.isArray(m.pakej) ? m.pakej : [];
   $('#model-harga').innerHTML = isAgen() ? '' : pk.length ? 'Harga sehari: ' + pk.map((x, i) => `<b>${x.hari} hari${i === pk.length - 1 && pk.length > 1 ? '+' : ''} ${rmF(x.harga)}</b>`).join(' · ') : (m && Number(m.harga_hari) > 0 ? `Harga sewa: <b>${rmF(m.harga_hari)} sehari</b>` : '');
+  if (!isAgen() && m && Number(m.harga_separuh) > 0) $('#model-harga').innerHTML += `<br>Separuh hari (sehingga 12 jam): <b>${rmF(m.harga_separuh)}</b>`;
 }
 $('#is_agen').addEventListener('change', () => {
-  $('#w-agen').hidden = !isAgen(); $('#nama_agen').required = isAgen(); clearBad($('#nama_agen'));
+  $('#w-agen').hidden = !isAgen(); $('#nama_agen').required = isAgen(); $('#harga_jual_agen').required = isAgen(); clearBad($('#nama_agen')); clearBad($('#harga_jual_agen'));
   if (MODELS.length) binaPilihan();
-  paparHarga(); tempoh();
+  paparHarga(); tempoh(); syncSign();
 });
 pick.addEventListener('change', () => {
-  const v = pick.value, m = MODELS[+v];
+  const v = pick.value, m = selectedModel();
   if (v === 'lain') { modelIn.hidden = false; modelIn.value = ''; kumpIn.readOnly = false; kumpIn.value = ''; kumpIn.placeholder = 'cth: Sedan / MPV / SUV'; modelIn.focus(); }
   else if (m) { modelIn.hidden = true; modelIn.value = m.model; kumpIn.value = m.kumpulan === 'Lain-lain' ? '' : m.kumpulan; kumpIn.readOnly = true; }
   else { modelIn.hidden = true; modelIn.value = ''; kumpIn.value = ''; }
@@ -481,9 +551,9 @@ pick.addEventListener('change', () => {
 const KAL = {}; let kalBulan = new Date(today.getFullYear(), today.getMonth(), 1), AVAIL = null;
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const pts = s => new Date(String(s).replace(' ', 'T'));
-async function ambilKal(dari, hingga) {
+async function ambilKal(dari, hingga, fresh=false) {
   const key = dari + '|' + hingga;
-  if (!KAL[key]) KAL[key] = client.rpc('get_sewa_kalendar', { p_dari: dari, p_hingga: hingga }).then(({ data, error }) => error ? [] : (data || []));
+  if (fresh || !KAL[key]) KAL[key] = client.rpc('get_sewa_kalendar', { p_dari: dari, p_hingga: hingga }).then(({ data, error }) => { if(error || !Array.isArray(data))return null; return data; }).catch(()=>null);
   return KAL[key];
 }
 function keadaanHari(row, d) {
@@ -500,14 +570,15 @@ function keadaanHari(row, d) {
   return n && penuh >= n ? 'penuh' : ada ? 'sep' : 'ok';
 }
 async function lukisKal() {
-  const m = MODELS[+pick.value], box = $('#kal-box');
+  const m = selectedModel(), box = $('#kal-box');
   if (!m) { box.hidden = true; return; }
   box.hidden = false;
   const y = kalBulan.getFullYear(), mo = kalBulan.getMonth(), nd = new Date(y, mo + 1, 0).getDate();
   $('#kal-bulan').textContent = kalBulan.toLocaleDateString('ms-MY', { month: 'long', year: 'numeric' });
   const rows = await ambilKal(ymd(new Date(y, mo, 1)), ymd(new Date(y, mo, nd)));
-  if (MODELS[+pick.value] !== m) return;
-  const row = rows.find(r => r.model === m.model);
+  if (selectedModel() !== m || kalBulan.getFullYear()!==y || kalBulan.getMonth()!==mo) return;
+  const row = rows?.find(r => r.model === m.model);
+  if(!row){$('#kal-grid').textContent='Kalendar belum dapat disahkan. Cuba semula atau isi tarikh di bawah.';return;}
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const at = $('#ambil_tarikh').value, pt = $('#pulang_tarikh').value;
   let h = ['Ah', 'Is', 'Se', 'Ra', 'Kh', 'Ju', 'Sa'].map(x => `<div class="dh">${x}</div>`).join('');
@@ -533,21 +604,24 @@ $('#kal-box').addEventListener('click', e => {
   tempoh(); semakAda(); lukisKal();
 });
 let semakId = 0;
-async function semakAda() {
-  const m = MODELS[+pick.value], el = $('#avail');
+async function semakAda(fresh=false) {
+  const m = selectedModel(), el = $('#avail');
   const a = dt($('#ambil_tarikh').value, $('#ambil_masa').value), b = dt($('#pulang_tarikh').value, $('#pulang_masa').value);
   AVAIL = null;
-  if (!m || !a || !b || b <= a) { el.hidden = true; return; }
   const id = ++semakId;
-  const rows = await ambilKal($('#ambil_tarikh').value, $('#pulang_tarikh').value);
-  if (id !== semakId) return;
-  const row = rows.find(r => r.model === m.model), n = row ? row.bil_kereta : 0;
+  if (!m || !a || !b || b <= a) { el.hidden = true; return null; }
+  el.hidden=false;el.className='full hint';el.textContent='Menyemak ketersediaan…';
+  const rows = await ambilKal($('#ambil_tarikh').value, $('#pulang_tarikh').value,fresh);
+  if (id !== semakId) return null;
+  const row = rows?.find(r => r.model === m.model), n = Number(row?.bil_kereta||0);
+  if(!row || !Number.isInteger(n) || n<1 || !Array.isArray(row.slot) || row.slot.some(x=>!Number.isFinite(+pts(x.a))||!Number.isFinite(+pts(x.b)))){el.className='full avail no';el.textContent='Ketersediaan belum dapat disahkan. Cuba semula.';return null;}
   let bebas = 0;
   for (let k = 1; k <= n; k++) if (!(row.slot || []).some(x => x.k === k && pts(x.a) < b && pts(x.b) > a)) bebas++;
-  AVAIL = !row || bebas > 0;
+  AVAIL = bebas > 0;
   el.className = 'full avail ' + (AVAIL ? 'ok' : 'no');
   el.textContent = AVAIL ? `✓ ${m.model} available pada tarikh & masa ini.` : `✗ Maaf, ${m.model} sudah ditempah pada masa ini. Sila pilih tarikh/masa lain (rujuk kalendar) atau kereta lain.`;
   el.hidden = false;
+  return AVAIL;
 }
 
 // ---------- Jenis sewa ----------
@@ -581,13 +655,17 @@ $('#ambil_lokasi').addEventListener('input', e => { if ($('#sama').checked) $('#
 // ---------- Tempoh ----------
 function dt(t, m) { return t && m ? new Date(`${t}T${m}`) : null; }
 let BAYARAN = null;
-// Kiraan ikut Terma & Syarat: minimum sehari (24 jam); baki melebihi 12 jam dikira sehari penuh;
-// baki 12 jam ke bawah dicaj ikut harga sejam (tidak melebihi harga sehari).
+// Kiraan ikut Terma & Syarat: sewa sehingga 12 jam = harga separuh hari (jika kereta ada harga separuh hari),
+// selain itu minimum sehari (24 jam); baki melebihi 12 jam dikira sehari penuh;
+// baki 12 jam ke bawah dicaj ikut harga sejam (tidak melebihi harga separuh hari / sehari).
 function kiraBayaran(m, a, b) {
   if (!m || !a || !b || !(b > a)) return null;
-  const hJam = Number(m.harga_jam) || 0, deposit = Number(m.deposit) || 0;
+  const hJam = Number(m.harga_jam) || 0, deposit = Number(m.deposit) || 0, sep = Number(m.harga_separuh) || 0;
   const t = (Array.isArray(m.pakej) ? m.pakej : []).map(x => ({ hari: +x.hari, harga: +x.harga })).filter(x => x.hari > 0 && x.harga > 0).sort((x, y) => x.hari - y.hari);
   const jam = (b - a) / 36e5;
+  if (sep > 0 && jam <= 12 + 1e-9) {
+    return { hari: 0, separuh: true, baki: 0, hJam, sewa: sep, label: 'Sewa separuh hari (sehingga 12 jam)', tambahan: 0, jumlahSewa: sep, deposit, total: Math.round((sep + deposit) * 100) / 100 };
+  }
   let hari = Math.floor(jam / 24), baki = Math.ceil(jam - hari * 24 - 1e-9);
   if (hari === 0) { hari = 1; baki = 0; }
   if (baki > 12) { hari += 1; baki = 0; }
@@ -595,26 +673,40 @@ function kiraBayaran(m, a, b) {
   if (t.length) { const base = [...t].reverse().find(x => x.hari <= hari) || t[0]; kadar = base.harga; sewa = Math.round(hari * kadar * 100) / 100; label = `Sewa ${hari} hari × ${rmF(kadar)}`; }
   else if (Number(m.harga_hari) > 0) { kadar = Number(m.harga_hari); sewa = hari * kadar; label = `Sewa ${hari} hari × ${rmF(kadar)}`; }
   else return null;
-  const tambahan = baki ? Math.min(hJam ? baki * hJam : kadar, kadar) : 0;
+  const tambahan = baki ? Math.min(hJam ? baki * hJam : kadar, sep > 0 ? sep : kadar, kadar) : 0;
   const jumlahSewa = Math.round((sewa + tambahan) * 100) / 100;
   return { hari, baki, hJam, sewa, label, tambahan, jumlahSewa, deposit, total: Math.round((jumlahSewa + deposit) * 100) / 100 };
+}
+function paparPreviewHarga(k,a,b) {
+  const empty=$('#preview-empty'),values=$('#preview-values');
+  values.hidden=!k;empty.hidden=!!k;
+  if(!k){
+    empty.textContent=isAgen()?'Tempahan agen: masukkan harga yang anda caj pelanggan dalam Maklumat Peribadi. Harga agen Abe Din akan dimaklumkan oleh Abe Din Car Rental.':!a||!b?'Pilih tarikh ambil dan pulang untuk lihat anggaran harga.':b<=a?'Tarikh dan masa pulang mesti selepas waktu ambil.':'Harga belum tersedia untuk model ini.';
+    return;
+  }
+  const fmt=d=>d.toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'});
+  $('#preview-dates').textContent=fmt(a)+' → '+fmt(b);
+  $('#preview-duration').textContent=$('#tempoh').textContent.replace('Tempoh sewaan: ','');
+  $('#preview-rent').textContent=rmF(k.jumlahSewa);
+  $('#preview-deposit').textContent=rmF(k.deposit);
+  $('#preview-total').textContent=rmF(k.total);
 }
 function tempoh() {
   const a = dt($('#ambil_tarikh').value, $('#ambil_masa').value), b = dt($('#pulang_tarikh').value, $('#pulang_masa').value);
   if ($('#ambil_tarikh').value) $('#pulang_tarikh').min = $('#ambil_tarikh').value;
-  if (!a || !b || b <= a) { $('#tempoh').textContent = ''; $('#anggar').hidden = true; BAYARAN = null; return; }
+  if (!a || !b || b <= a) { $('#tempoh').textContent = ''; $('#anggar').hidden = true; BAYARAN = null; $('#pb-dep').textContent = 'Baki dibayar semasa ambil kenderaan'; $('#pb-penuh').textContent = 'Sewa + deposit sekali gus'; amaunBayar(); paparPreviewHarga(null,a,b); return; }
   const h = Math.round((b - a) / 36e5), d = Math.floor(h / 24), r = h % 24;
   $('#tempoh').textContent = `Tempoh sewaan: ${d ? d + ' hari ' : ''}${r ? r + ' jam' : ''}`.trim();
-  const m = MODELS[+pick.value], an = $('#anggar'), k = isAgen() ? null : kiraBayaran(m, a, b);
+  const m = selectedModel(), an = $('#anggar'), k = isAgen() ? null : kiraBayaran(m, a, b);
   BAYARAN = k;
+  if (k && k.separuh) $('#tempoh').textContent += ' · Sewa separuh hari';
+  paparPreviewHarga(k,a,b);
   $('#pb-dep').textContent = k && k.deposit ? `Deposit ${rmF(k.deposit)} sekarang, baki ${rmF(k.jumlahSewa)} semasa ambil kenderaan` : 'Baki dibayar semasa ambil kenderaan';
   $('#pb-penuh').textContent = k ? `${rmF(k.total)} sekali gus (sewa + deposit)` : 'Sewa + deposit sekali gus';
   amaunBayar();
   if (!k) { an.hidden = true; return; }
   an.innerHTML = `<h4>Ringkasan Bayaran</h4>
-    <div class="r"><span>${k.label}</span><span>${rmF(k.sewa)}</span></div>
-    ${k.baki ? `<div class="r"><span>Tambahan masa ${k.baki} jam${k.hJam ? ' × ' + rmF(k.hJam) : ''}</span><span>${rmF(k.tambahan)}</span></div>` : ''}
-    <div class="r"><span>Jumlah sewa</span><span>${rmF(k.jumlahSewa)}</span></div>
+    <div class="r"><span>${k.separuh ? 'Sewa separuh hari <small>(sehingga 12 jam)</small>' : 'Jumlah sewa'}</span><span>${rmF(k.jumlahSewa)}</span></div>
     ${k.deposit ? `<div class="r"><span>Sekuriti deposit <small>(dipulangkan)</small></span><span>${rmF(k.deposit)}</span></div>` : ''}
     <div class="tot"><span>Jumlah perlu dibayar</span><b>${rmF(k.total)}</b></div>
     <div class="note">Caj penghantaran &amp; pengambilan (RM15 dalam 10KM), pemandu tambahan dan perlindungan imbuhan (jika ada) akan dimaklumkan oleh Abe Din Car Rental.</div>`;
@@ -735,12 +827,40 @@ function clearBad(el) { bad(el, false); }
 form.addEventListener('input', e => clearBad(e.target));
 $('#setuju').addEventListener('change', e => clearBad(e.target));
 
-function validate() {
+function renderBookingReview(){
+ const list=$('#booking-review-list'),v=id=>$('#'+id).value.trim(),choice=form.querySelector('input[name=pilihan_bayaran]:checked')?.value,k=BAYARAN;
+ const rows=[['Kenderaan',v('model')],['Pelanggan',v('nama')],['Ambil',dmy(v('ambil_tarikh'))+' '+v('ambil_masa')],['Lokasi ambil',v('ambil_lokasi')],['Pulang',dmy(v('pulang_tarikh'))+' '+v('pulang_masa')],['Lokasi pulang',v('pulang_lokasi')],['Pilihan bayaran',choice==='penuh'?'Bayar penuh':choice==='deposit'?'Deposit dahulu':'Belum dipilih']];
+ if(isAgen())rows.push(['Tandatangan pelanggan',signLater()?'Melalui pautan selepas borang dihantar':'Di peranti ini']);
+ if(isAgen())rows.push(['Agen',v('nama_agen')],['Harga agen kepada pelanggan',Number(v('harga_jual_agen'))>0?rmF(Number(v('harga_jual_agen'))):'']);
+ if(k){rows.push(['Jumlah sewa',rmF(k.jumlahSewa)],['Deposit',rmF(k.deposit)],['Jumlah sewa + deposit',rmF(k.total)],['Anggaran bayaran pilihan',rmF(choice==='penuh'?k.total:k.deposit)])}
+ list.replaceChildren();for(const [label,value] of rows){const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value||'—';row.append(dt,dd);list.append(row)}
+}
+$('#review-edit').addEventListener('click',()=>showBookingStep(0));
+$('#copy-booking-ref').addEventListener('click',async()=>{const ref=$('#ref').textContent.trim();if(!ref)return;try{await navigator.clipboard.writeText(ref);$('#copy-booking-result').textContent='Nombor rujukan disalin.'}catch{prompt('Salin nombor rujukan:',ref)}});
+let bookingStep=0;
+const bookingTitles=['Tarikh & kenderaan','Maklumat peribadi','Lokasi & bayaran','Catatan & dokumen','Pengesahan'];
+function showBookingStep(step,scroll=true){
+ bookingStep=Math.max(0,Math.min(4,step));
+ form.querySelectorAll('[data-book-step]').forEach(el=>el.hidden=Number(el.dataset.bookStep)!==bookingStep);
+ $('#booking-progress').hidden=false;$('#booking-nav').hidden=false;
+ $('#booking-step-title').textContent=bookingTitles[bookingStep];$('#booking-step-count').textContent='Langkah '+(bookingStep+1)+' / 5';
+ $('#booking-progress-fill').style.width=((bookingStep+1)*20)+'%';$('.booking-track').setAttribute('aria-valuenow',String(bookingStep+1));
+ document.querySelectorAll('.booking-steps span').forEach((el,i)=>{if(i===bookingStep)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')});
+ $('#booking-back').hidden=bookingStep===0;$('#booking-next').hidden=bookingStep===4;$('#booking-submit').hidden=bookingStep!==4;
+ $('#booking-step-error').textContent='';
+ if(bookingStep===4){renderBookingReview();requestAnimationFrame(sizeCanvas);}
+ if(scroll)$('#booking-progress').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#booking-back').addEventListener('click',()=>showBookingStep(bookingStep-1));
+$('#booking-next').addEventListener('click',async()=>{const next=$('#booking-next');if(next.disabled)return;const step=bookingStep;if(!validate(step)){ $('#booking-step-error').textContent='Sila lengkapkan medan bertanda merah sebelum meneruskan.';return;}if((step===0||step===1)&&selectedModel()){next.disabled=true;try{if(await semakAda(true)!==true){$('#booking-step-error').textContent='Sila semak ketersediaan atau pilih tarikh lain sebelum meneruskan.';return;}}finally{next.disabled=false}}if(bookingStep===step)showBookingStep(step+1);});
+const docsLink=form.querySelector('a[href="#docs"]');if(docsLink)docsLink.addEventListener('click',e=>{e.preventDefault();if(validate(bookingStep))showBookingStep(3);else $('#booking-step-error').textContent='Sila lengkapkan lokasi dan pilihan bayaran dahulu.'});
+function validate(step = null) {
   let first = null;
-  const fail = el => { bad(el); first ||= el; };
+  const fail = el => { if(!el||(step!==null&&Number(el.closest('[data-book-step]')?.dataset.bookStep)!==step))return; bad(el); first ||= el; };
   const ps = jenis() === 'pandu_sendiri';
   if (!jenis()) fail(form.querySelector('input[name=jenis_sewa]'));
   if (isAgen() && !$('#nama_agen').value.trim()) fail($('#nama_agen'));
+  if (isAgen() && !(Number($('#harga_jual_agen').value) > 0)) fail($('#harga_jual_agen'));
   if (!form.querySelector('input[name=pilihan_bayaran]:checked')) fail(form.querySelector('input[name=pilihan_bayaran]'));
   if (AVAIL === false) fail($('#ambil_tarikh'));
   form.querySelectorAll('[required]').forEach(el => { if (!el.value.trim()) fail(el); });
@@ -755,9 +875,9 @@ function validate() {
     if (!lp || ($('#pulang_tarikh').value && lp < $('#pulang_tarikh').value)) fail($('#lesen_luput'));
   }
   DOCS.forEach(d => { if ((d.req || (d.reqPs && ps)) && !picked[d.key]) fail(d.el); });
-  if (!drawn) fail(cv);
+  if (!drawn && !signLater()) fail(cv);
   if (!$('#setuju').checked) fail($('#setuju'));
-  if (first) first.closest('.field').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (first) { const target=Number(first.closest('[data-book-step]')?.dataset.bookStep); if(Number.isInteger(target)&&target!==bookingStep)showBookingStep(target,false); const field=first.closest('.field')||first; requestAnimationFrame(()=>field.scrollIntoView({ behavior: 'smooth', block: 'center' })); }
   return !first;
 }
 
@@ -766,10 +886,13 @@ const btn = $('#hantar'), status = $('#status');
 const say = (m, err) => { status.textContent = m; status.classList.toggle('err', !!err); };
 form.addEventListener('submit', async e => {
   e.preventDefault();
+  if(btn.disabled)return;
   say('');
+  if(bookingStep!==4){$('#booking-next').click();return;}
   if (!validate()) { say('Sila semak medan bertanda merah.', true); return; }
-  btn.disabled = true; btn.querySelector('.t').textContent = 'Menghantar…';
+  btn.disabled = true; $('#booking-back').disabled=true; $('#review-edit').disabled=true; btn.querySelector('.t').textContent = 'Menghantar…';
   try {
+    if(selectedModel() && await semakAda(true)!==true)throw Error('Ketersediaan belum disahkan atau kereta tidak tersedia. Jika anda sudah membuat bayaran, hubungi pihak kami untuk semakan.');
     const docs = {};
     const keys = DOCS.map(d => d.key).filter(k => picked[k]);
     let i = 0;
@@ -794,27 +917,38 @@ form.addEventListener('submit', async e => {
       no_lesen: v('no_lesen'), lesen_luput: v('lesen_luput'), model: v('model'), kumpulan: v('kumpulan'),
       ambil_lokasi: v('ambil_lokasi'), ambil_tarikh: v('ambil_tarikh'), ambil_masa: v('ambil_masa'),
       pulang_lokasi: v('pulang_lokasi'), pulang_tarikh: v('pulang_tarikh'), pulang_masa: v('pulang_masa'),
-      remark: v('remark'), docs, tandatangan: sigData(), setuju: $('#setuju').checked,
+      remark: v('remark'), docs, tandatangan: signLater() ? '' : sigData(), setuju: $('#setuju').checked,
+      tandatangan_kemudian: signLater(), sign_token: signLater() ? signToken : '',
       is_agen: isAgen(), nama_agen: isAgen() ? v('nama_agen') : '',
+      telefon_agen: isAgen() ? v('telefon_agen') : '', harga_jual_agen: isAgen() ? v('harga_jual_agen') : '',
       pilihan_bayaran: form.querySelector('input[name=pilihan_bayaran]:checked')?.value || ''
     };
-    const { data: ref, error } = await client.rpc('submit_sewa', { p: payload });
+    const { data: ref, error } = await client.rpc('submit_sewa_with_tracking', { p: payload, p_token: trackingToken });
     if (error) throw new Error(error.message);
     showDone(String(ref), payload);
   } catch (err) {
     say((err?.message || String(err)) + ' Sila cuba lagi.', true);
-    btn.disabled = false; btn.querySelector('.t').textContent = 'Submit Now';
+    btn.disabled = false; $('#booking-back').disabled=false; $('#review-edit').disabled=false; btn.querySelector('.t').textContent = 'Hantar tempahan';
   }
 });
 
 function showDone(ref, p) {
   $('#ref').textContent = ref;
+  const link=new URL('/rental/status.html',location.origin);link.hash=new URLSearchParams({ref,token:trackingToken}).toString();const tracking=$('#tracking-link');tracking.href=link.href;tracking.hidden=false;const copy=$('#tracking-copy');copy.hidden=false;copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.href);$('#tracking-note').textContent='Pautan peribadi disalin. Simpan dengan selamat.'}catch{prompt('Salin pautan peribadi:',link.href)}};
+  if (p.tandatangan_kemudian) {
+    const su = new URL('/tandatangan.html', location.origin); su.hash = new URLSearchParams({ ref, t: p.sign_token }).toString();
+    const ctel = String(p.telefon || '').replace(/\D/g, '').replace(/^0/, '60');
+    const smsg = `Salam ${p.nama},\n\nTempahan sewa kereta anda di Abe Din Car Rental (No Rujukan *${ref}*) telah dibuat melalui agen ${p.nama_agen}.\n\nKenderaan: ${p.model}\nAmbil: ${dmy(p.ambil_tarikh)} ${p.ambil_masa}\nPulang: ${dmy(p.pulang_tarikh)} ${p.pulang_masa}\n\nSila buka pautan ini untuk menyemak Perjanjian Sewa dan Terma & Syarat, kemudian tandatangan:\n${su.href}\n\nPautan ini peribadi, jangan kongsi dengan orang lain.\nTerima kasih.\nAbe Din Car Rental`;
+    $('#sign-wa').href = `https://wa.me/${ctel}?text=${encodeURIComponent(smsg)}`;
+    $('#sign-copy').onclick = async () => { try { await navigator.clipboard.writeText(su.href); $('#sign-note').textContent = 'Pautan disalin.'; } catch { prompt('Salin pautan tandatangan:', su.href); } };
+    $('#done-sign').hidden = false;
+  }
   $('#done-sum').textContent = `${p.nama} · ${p.model} · ${dmy(p.ambil_tarikh)} ${p.ambil_masa} → ${dmy(p.pulang_tarikh)} ${p.pulang_masa}`;
   const k = BAYARAN;
   $('#done-pilihan').textContent = p.pilihan_bayaran === 'penuh' ? 'Pilihan bayaran: Bayar Penuh' : 'Pilihan bayaran: Bayar Deposit Dahulu';
   $('#done-bayar').innerHTML = k ? `Anggaran jumlah perlu dibayar: <b>${rmF(k.total)}</b><br><small style="color:var(--muted)">Sewa ${rmF(k.jumlahSewa)}${k.deposit ? ' + deposit ' + rmF(k.deposit) : ''}</small>` : '';
   if (waNumber) {
-    const msg = `Salam Abedin Car Rental, saya telah menghantar Perjanjian Sewa.\n\nNo Rujukan: ${ref}\nNama: ${p.nama}${p.is_agen ? '\nAgen: ' + p.nama_agen : ''}\nSewaan: ${p.jenis_sewa === 'chauffeur' ? 'Chauffeur' : 'Pandu Sendiri'}\nModel: ${p.model}\nBayaran: ${p.pilihan_bayaran === 'penuh' ? 'Bayar Penuh' : 'Deposit Dahulu'}\nAmbil: ${p.ambil_lokasi}, ${dmy(p.ambil_tarikh)} ${p.ambil_masa}\nPulang: ${p.pulang_lokasi}, ${dmy(p.pulang_tarikh)} ${p.pulang_masa}` + (k ? `\n\nAnggaran bayaran: ${rmF(k.total)} (sewa ${rmF(k.jumlahSewa)}${k.deposit ? ' + deposit ' + rmF(k.deposit) : ''})` : '');
+    const msg = `Salam Abedin Car Rental, saya telah menghantar Perjanjian Sewa.\n\nNo Rujukan: ${ref}\nNama: ${p.nama}${p.is_agen ? '\nAgen: ' + p.nama_agen + (p.telefon_agen ? ' (' + p.telefon_agen + ')' : '') + '\nHarga agen kepada pelanggan: ' + rmF(Number(p.harga_jual_agen)) : ''}\nSewaan: ${p.jenis_sewa === 'chauffeur' ? 'Chauffeur' : 'Pandu Sendiri'}\nModel: ${p.model}\nBayaran: ${p.pilihan_bayaran === 'penuh' ? 'Bayar Penuh' : 'Deposit Dahulu'}\nAmbil: ${p.ambil_lokasi}, ${dmy(p.ambil_tarikh)} ${p.ambil_masa}\nPulang: ${p.pulang_lokasi}, ${dmy(p.pulang_tarikh)} ${p.pulang_masa}` + (k ? `\n\nAnggaran bayaran: ${rmF(k.total)} (sewa ${rmF(k.jumlahSewa)}${k.deposit ? ' + deposit ' + rmF(k.deposit) : ''})` : '');
     const a = $('#wa'); a.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`; a.hidden = false;
   }
   const pbx = document.querySelector('.paybox'), nx = document.querySelector('#done .next');
@@ -823,6 +957,7 @@ function showDone(ref, p) {
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 syncJenis();
+showBookingStep(0,false);
 </script>
 </body>
 </html>

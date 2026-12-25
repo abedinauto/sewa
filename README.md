@@ -1,6 +1,6 @@
 # Abedin Car Rental – Sistem Perjanjian Sewa
 
-Laman statik (tanpa build) dengan backend Supabase projek **abedinauto's Project** (`abqrgiebeoyzowvxeggj`). Pangkalan data sudah dipasang.
+Laman statik (tanpa build) dengan backend Supabase projek **abe-din-auto-dev** (`buzpdyvvoiqgbeventwm`). Pangkalan data sudah dipasang.
 
 | Fail | Guna |
 |---|---|
